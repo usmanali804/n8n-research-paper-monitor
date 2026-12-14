@@ -1,0 +1,318 @@
+{
+  "name": "PBL_Project",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.crossref.org/works?query=machine+learning&rows=5",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -208,
+        -144
+      ],
+      "id": "03d6149a-f077-4fb2-bea2-1e54616684e4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "message.items",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        -144
+      ],
+      "id": "3ba210b7-639f-4d82-a685-2c8a96dc7f49",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2eeb722-ed37-45ee-b2ae-e716deb80ea8",
+              "name": "Title",
+              "value": "={{ $json.title[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "358fb1bc-65c5-4d24-867b-1d054babd51f",
+              "name": "Year",
+              "value": "={{ $json.published['date-parts'][0][0] }}",
+              "type": "string"
+            },
+            {
+              "id": "0f3d5a2f-1311-482b-9c47-54ba3c1c1fe5",
+              "name": "Author",
+              "value": "={{ $json.author?.[0]?.family || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "cc78b349-4e1a-44af-aa66-596c92666372",
+              "name": "Link",
+              "value": "={{ $json.URL }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        240,
+        -144
+      ],
+      "id": "54e0960d-59d9-4475-ab57-395f8cc1dc7b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "68e56507-5539-4626-b358-2e419c7617ed",
+              "leftValue": "={{ Number($json.Year) }}",
+              "rightValue": 2020,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        464,
+        -144
+      ],
+      "id": "5c753805-0766-4ec7-848a-b9c5e23b16a3",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mzaDip3ydkmzqR4v3x6n5p06S6YeEhccue19wjFLX9Y",
+          "mode": "list",
+          "cachedResultName": "ML_Research_Papers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mzaDip3ydkmzqR4v3x6n5p06S6YeEhccue19wjFLX9Y/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mzaDip3ydkmzqR4v3x6n5p06S6YeEhccue19wjFLX9Y/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.Title }}",
+            "Year": "={{ $json.Year }}",
+            "Author": "={{ $json.Author }}",
+            "Link": "={{ $json.Link }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Year",
+              "displayName": "Year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Author",
+              "displayName": "Author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        -144
+      ],
+      "id": "fc62e07e-a469-4c19-81f7-cc214d39c90f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JhDpHzhChO4S9BsL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "champion87594@gmail.com",
+        "subject": "=New ML Research Paper: {{ $json.Title }}",
+        "emailType": "text",
+        "message": "=Title: {{ $json.Title }}\nAuthor: {{ $json.Author }} ({{ $json.Year }})\nLink: {{ $json.Link }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        -144
+      ],
+      "id": "982b7c43-a6b5-4169-833b-37ce592ae535",
+      "name": "Send a message",
+      "webhookId": "4a7e9b1f-2f07-4de1-a71a-f4470dd53280",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "g8AkqzzZOUBavFov",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1136,
+        -144
+      ],
+      "id": "0ed64901-df05-4473-a00f-fffc318b5909",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "pPtBZdvjR8ZrybOm",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "1e6b3f90-30c2-464a-a806-257ea0c33803",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1361f86fa0f381899339b8c8efb61f13f090eea14ebe83a91b9d6fd4433a1ff7"
+  },
+  "nodeGroups": [],
+  "id": "UowAgXAIoDfPwcqr",
+  "tags": []
+}
